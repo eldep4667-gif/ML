@@ -1,0 +1,176 @@
+GCI World 2026 September
+
+Final Assignment Tutorial
+
+                                                                                         © MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO
+Agenda
+
+· What is Final Assignment?
+· How to Get Started
+· How to Submit
+
+© MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO  2
+(Recap) Course Completion Requirements
+
+You will be evaluated on the following assignments:
+
+            Total                    Completed             Honors        Outstanding
+
+Attendance  14                       7+                    7+
+Surveys
+
+Homework    24 (=8 HW)               14+                    14+          Selected
+
+Final        points                   points                     points  Students
+Assignment
+            *3 points max,           Pass                  TOP 10%          (based on
+            2 points if late                                             overall scores)
+
+               1
+
+You need to submit the final assignment to                    AND
+                                                           TOP 20%
+1 complete thCeomGpCeItictioounrse.  (optional)
+
+            © MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                 3
+What is Final Assignment?
+
+© MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO  4
+About Final Assignment
+
+Your task is to create a business proposal based on the given data. From
+data and market analysis, you need to identify the client's business problem
+and present a solution.
+
+You will need to do market analysis, exploratory data analysis, building machine
+learning models, and business proposal.
+
+© MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                     5
+How to Get Started
+
+© MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO  6
+1. Download the materials
+
+Download the "Final Assignment" folder from the class materials
+
+                    Download the "final assignment" folder to your local PC.
+                    It should download as a ZIP file.
+
+© MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                 7
+2. Upload the dataset to your Google Drive
+
+Unzip the downloaded ZIP file.
+Then, upload the "Final Assignment" folder to your MyDrive.
+(It can be anywhere in your MyDrive, but you will need to adjust the PATH
+accordingly later)
+
+Upload the "Final
+Assignment" folder from
+your local PC
+
+                         © MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO     8
+3. Create a Colab notebook
+
+Inside the folder where the data you uploaded is, create a new Colab notebook
+
+Click the "New" on the top
+left of Google Drive, then
+go to More -> Google
+Colaboratory
+
+                            If you can't find Google
+                            Colaboratory, find from
+                            "Connect more apps"
+
+© MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                  9
+4. Happy Coding!
+
+Start writing codes!
+Some hints:
+- Import libraries
+- Mount Google Drive (see competition tutorial)
+- Load dataset (see competition tutorial)
+
+© MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO    10
+How to Submit
+
+© MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO  11
+1. Select the assignment
+
+Login to Omnicampus and select the assignment.
+
+© MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO   12
+2. Attach the files (make sure to rename the files)
+
+Title
+
+List of references
+(one reference per row)
+
+Attach your Jupyter notebook
+*rename the file name to [omnicampus name].ipynb
+
+Attach your slides
+
+*rename the file name to [omnicampus name].pdf
+
+© MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO        13
+3. Click the green button to submit
+
+               Click the green button to submit
+
+© MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO    14
+Submission Deadline
+
+   Deadline: November 28th 11:30 AM UTC
+
+                  Submissions open: October 8th 12:00 AM UTC
+
+                                                                                                                                                                                                                           15
+
+                                                                                         © MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO
+Frequently Asked Questions
+
+Q. Can I resubmit my work?
+A. Yes, you can submit as many times as you want if it is before the deadline.
+Q. Can I use any generative AI?
+A. You may, but be sure to include the chat history URL in the list of references.
+Q. What do I need to submit?
+A. Slides (up to 15 pages, PDF format), Jupyter notebook (or python code), and
+list of references.
+Q. Are late submissions accepted?
+A. No.
+
+© MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                       16
+                  Final Assignment Workflow
+
+                  Repeat the process
+
+                  Understand the             Create a            Deepen your                 Create your              Verify your
+                    background             hypothesis             hypothesis                   proposal                proposal
+
+Data Engineering           EDA                                   EDA
+   Approach
+                   Data Preparation             Create Your      Focus on your               Create your                   Verification
+                                                Hypothesis       hypothesis and conduct        proposal
+                  Understand the                                 further data analysis                                Evaluate your
+                  meaning of each feature  Identify the problem  Create new features if                               proposal's effectiveness
+                  Identify the target      from EDA and survey   needed                                               from results of your
+                  variable                 results                                                                    predictive model or data
+Business mindset                                                      Identify the           List possible proposals  analysis
+                    Understand the                                     bottleneck            based on your findings   Identify what elements
+                  background of the                                                                                   would be affected to
+                                                                 Identify the workflow       Set metric(s) to         evaluate your proposal
+                           market                                and stakeholders related    evaluate the proposals   Pick the proposal that
+                                                                 to your hypothesis to find                           is most effective
+                  What kind of business                          a solution to the problem
+                  does the client do?                            you identified                                                                               17
+                  What do they focus                             Survey existing
+                  on?                                            solutions
+                  What are the trends?
+                  What are some common
+                  problems?
+
+                                           © MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO
+© MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO  18
+

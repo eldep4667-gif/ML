@@ -1,0 +1,662 @@
+GCI World
+
+Final Assignment: Practical Guide & Examples
+
+ From Analysis to Business Proposal
+
+                                                   Photography, video
+                                              recording and disclosure to
+
+                                                   third parties without
+                                                permissions are strictly
+
+                                                         prohibited.
+
+©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO
+Agenda
+
+1 Introduction & Market Analysis                   5 Experiments
+
+      · External data: market size, growth, risks        · Model selection and evaluation
+      · Market situation, globally and locally           · Metrics aligned with the objective
+      · Assumptions about potential needs                · Visualized results and insights
+
+2 EDA                                              6 Business Proposal
+
+      · Visualizations                                   · Proposal from EDA and model findings
+      · What we can infer from the data                  · Quantified impact: revenue, cost, risk
+      · Early hypotheses about pain points               · Assumptions, if needed
+
+3 Problem Definition                               7 Next Steps (optional)
+
+      · Business objective and ML task                   · Potential risks
+      · Target variable and rationale                    · Detailed implementation plans
+
+4 Feature Engineering
+
+      · Methods that fit the problem and dataset
+
+        ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                               2
+Agenda
+
+1 Introduction & Market Analysis                   5 Experiments
+
+      · External data: market size, growth, risks        · Model selection and evaluation
+      · Market situation, globally and locally           · Metrics aligned with the objective
+      · Assumptions about potential needs                · Visualized results and insights
+
+2 EDA                                              6 Business Proposal
+
+      · Visualizations                                   · Proposal from EDA and model findings
+      · What we can infer from the data                  · Quantified impact: revenue, cost, risk
+      · Early hypotheses about pain points               · Assumptions, if needed
+
+3 Problem Definition                               7 Next Steps (optional)
+
+      · Business objective and ML task                   · Potential risks
+      · Target variable and rationale                    · Detailed implementation plans
+
+4 Feature Engineering
+
+      · Methods that fit the problem and dataset
+
+        ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                               3
+Market Analysis: Purpose and Approach
+
+   Why do we need market analysis?
+
+   Market analysis establishes the business context for a credible proposal.
+   A company operates within a market shaped by demand, competition and industry conditions. Without this
+   context, we may misinterpret the data, choose unsuitable features or propose a solution to the wrong
+   problem.
+
+What should we do?
+
+Area                 What to examine / how                                                     Example
+
+Market environment   Market size, growth and trends (cite reports or statistics). Client            1-1
+                     sales growth and domestic vs. overseas mix.                          Client sales & mix
+Competitive
+environment          Competitors, pricing pressure, competitive advantages and                      1-1
+Customer             regulation.                                                          Repeat purchase
+understanding
+                     Customer needs, buying behavior, repeat purchases and churn                    1-2
+Hypothesis building  patterns.
+
+                     Define a plausible business problem, its economic significance
+                     and a measurable improvement target.
+
+                     ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                             4
+Example 1-1: The Online Retailer's Market Situation
+
+Focus: Market environment and customer understanding
+
+Sales doubled in a year as customers grew, but 82% is UK and many buyers do not return.
+
+Monthly sales, £K                                  Local vs. global
+
+                                            +103%  82%
+
+                                                   of sales come from UK customers; the other 36
+                                                   countries share 18%.
+
+2010 2011                                          Risk
+
+                                                   36%
+
+                                                   of customers who bought in Dec­Jul did not buy
+                                                   again in Aug­Dec.
+
+  Assumed need: growth relies on winning new UK companies every month, so the retailer must
+  keep existing customers buying again.
+
+Data: UCI Online Retail (UK online gift retailer, mostly wholesale buyers), cleaned as in the Lecture 9-1 notebook
+
+                                                   ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                     5
+Example 1-2: Introduction With vs. Without Market Analysis
+
+Focus: Hypothesis building: business need and improvement target
+
+Market analysis turns "sales are rising" into a £749K repeat-purchase problem with a testable target.
+
+Without market analysis                      With market analysis
+
+"Sales are rising, so we will build a sales  Market: monthly sales doubled (£573K 
+forecasting model."                          £1.16M) as buyers rose from 885 to 1,665.
+
+What the audience cannot tell:               Need: keep customers buying again: 36% of
+· Where does the growth come from?           Dec­Jul buyers did not return.
+· How much money is at stake?
+· Which result counts as success?            Stake: those 1,144 customers had spent £749K
+                                             (16% of Dec­Jul sales).
+
+                                             Hypothesis: re-engagement offers cut churn from
+                                             36% to 25%: ~360 customers kept, about +£234K
+                                             per half-year.
+
+                                             KPI: half-year churn 36%  25%; share of
+                                             customers who buy again.
+
+©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                                           6
+Agenda
+
+1 Introduction & Market Analysis                   5 Experiments
+
+      · External data: market size, growth, risks        · Model selection and evaluation
+      · Market situation, globally and locally           · Metrics aligned with the objective
+      · Assumptions about potential needs                · Visualized results and insights
+
+2 EDA                                              6 Business Proposal
+
+      · Visualizations                                   · Proposal from EDA and model findings
+      · What we can infer from the data                  · Quantified impact: revenue, cost, risk
+      · Early hypotheses about pain points               · Assumptions, if needed
+
+3 Problem Definition                               7 Next Steps (optional)
+
+      · Business objective and ML task                   · Potential risks
+      · Target variable and rationale                    · Detailed implementation plans
+
+4 Feature Engineering
+
+      · Methods that fit the problem and dataset
+
+        ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                               7
+EDA: Purpose and Approach
+
+   Why do we need exploratory data analysis?
+
+   EDA helps us identify client-specific business problems.
+   Examining data first reveals errors, bias and unusual values that can affect feature and model choices.
+   Comparing customer groups and behaviors reveals where business problems are concentrated and helps
+   us form hypotheses to investigate.
+
+What should we do?      What to do / how                                                        Example
+
+Step                    Check missing values, duplicates, outliers and whether records are          2-1
+1. Data quality         valid.                                                                      2-1
+2. Distributions                                                                                    2-2
+3. Relationships        Explore summary statistics, histograms, box plots and bar charts.           2-2
+4. Hypothesis building  Find skew or concentration.
+
+                        Compare groups and variables using grouped charts, scatter plots or
+                        correlation analysis.
+
+                        Interpret findings in the business context and identify potential pain
+                        points to investigate.
+
+                        ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                        8
+Example 2-1: Product Ranking With vs. Without EDA
+
+Focus: Data quality and distributions
+
+Sales rankings mislead: the #1 product is one cancelled order, while #2 sells to 881 companies.
+
+Without EDA                   With EDA: number of companies buying it
+
+#1 product by total sales     #1 is one 80,995-unit order, cancelled on the next invoice.
+
+PAPER CRAFT,
+LITTLE BIRDIE
+
+What it cannot tell:
+· Who bought it?
+· Is the order real?
+· Do other companies buy it?
+
+Next step is a guess:
+restock it now
+
+                              ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                       9
+Example 2-2: From EDA Findings to Early Hypotheses
+
+Focus: Relationships and hypothesis building
+
+EDA points to three pain points to test: few big customers, one-time buyers, and country fit.
+
+EDA finding                    What we infer                                 Early hypothesis (pain point)
+
+Top 20% of customers bring ~75% Revenue depends on a few                     Losing one top customer costs the
+                                                                             most
+of sales                       wholesalers
+                                                                             Re-engaging lapsed customers lifts
+36% of customers who bought in Many customers buy only                       repeat sales
+Dec­Jul did not buy in Aug­Dec once
+                                                                             A product range tailored per
+Cakestand sells 3× better per  Demand differs by country                     country sells more
+basket in Germany than UK
+
+Clean first: 25% of rows lack a CustomerID; remove cancelled orders (InvoiceNo "C...").
+For modeling: define churn first (here: no purchase in Aug­Dec 2011).
+
+                               ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                      10
+Agenda
+
+1 Introduction & Market Analysis                   5 Experiments
+
+      · External data: market size, growth, risks        · Model selection and evaluation
+      · Market situation, globally and locally           · Metrics aligned with the objective
+      · Assumptions about potential needs                · Visualized results and insights
+
+2 EDA                                              6 Business Proposal
+
+      · Visualizations                                   · Proposal from EDA and model findings
+      · What we can infer from the data                  · Quantified impact: revenue, cost, risk
+      · Early hypotheses about pain points               · Assumptions, if needed
+
+3 Problem Definition                               7 Next Steps (optional)
+
+      · Business objective and ML task                   · Potential risks
+      · Target variable and rationale                    · Detailed implementation plans
+
+4 Feature Engineering
+
+      · Methods that fit the problem and dataset
+
+        ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                               11
+Problem Definition: Purpose and Approach
+
+Why do we need to define the problem?
+
+Based on background search and EDA, you need to define a problem that you focus on. Use a
+machine learning model(s) that helps you solve the problem.
+A nicely defined problem with a focused and concrete target tells you what client to act on and what model
+you should use.
+
+What should we do?
+
+Step                   What to define                                                           Example
+1. Business objective  What should the client improve?
+2. Business decision   Which decision or action would help achieve the objective?                   3-1
+                                                                                                    3-1
+
+3. Target definition   Define what to predict, the unit of analysis and the prediction period.  3-2
+
+4. ML task selection   Classification: Will a customer leave?                                          3-2
+                       Regression: How much will a customer spend?                              Classification
+                       Forecasting: What will total sales be next month?
+                       Clustering: Which customers behave similarly?
+                       Recommendation: Which product should we recommend?
+
+                       ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                             12
+Example 3-1: Problem Definition With vs. Without a Clear Target
+
+Focus: Business objective and business decision
+
+A clear target turns "use AI on sales" into a list of customers to contact.
+
+Without a clear target                     With a clear target
+
+"Let's use AI to predict our sales."       Target: churn (yes / no) for each customer who
+                                           bought in Dec­Jul.
+What stays unclear:
+· Sales of what, for whom?                 Data: 3,144 labeled customers instead of 12
+· Monthly totals give only 12 data points  monthly totals.
+· Which action follows the prediction?
+                                           Output: a ranked list of customers likely to leave,
+                                           for re-engagement offers.
+
+                                           Metric: recall on churners; always predicting
+                                           "stay" is already 63.6% accurate.
+
+                                           No leakage: features stop on 31 Jul 2011; the
+                                           target starts on 1 Aug.
+
+©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                                    13
+Example 3-2: Defining the Online Retailer's ML Problem
+
+Focus: Target definition and ML task selection: classification
+
+Objective  task  target: predict which customers will stop buying, one row per customer.
+
+  Dec 2010 ­ Jul 2011  features (X)                              Aug ­ Dec 2011  target (y)
+
+  What each customer did                                           Did they buy again?
+
+Business objective: cut half-year churn from   Churn rate by number of orders in Dec­Jul (%)
+36% to 25%.
+                                               Fewer past orders, higher churn: the target is learnable.
+ML task: binary classification, one row per
+customer (3,144 rows).
+
+Target (y): 1 = bought in Dec­Jul, nothing in
+Aug­Dec 2011 (1,144 customers, 36%).
+
+Features (X): recency, frequency, spend and
+country, from Dec­Jul only.
+
+Rationale: the target matches the KPI, and a
+churn score tells the client whom to contact.
+
+©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                                              14
+Agenda
+
+1 Introduction & Market Analysis                   5 Experiments
+
+      · External data: market size, growth, risks        · Model selection and evaluation
+      · Market situation, globally and locally           · Metrics aligned with the objective
+      · Assumptions about potential needs                · Visualized results and insights
+
+2 EDA                                              6 Business Proposal
+
+      · Visualizations                                   · Proposal from EDA and model findings
+      · What we can infer from the data                  · Quantified impact: revenue, cost, risk
+      · Early hypotheses about pain points               · Assumptions, if needed
+
+3 Problem Definition                               7 Next Steps (optional)
+
+      · Business objective and ML task                   · Potential risks
+      · Target variable and rationale                    · Detailed implementation plans
+
+4 Feature Engineering
+
+      · Methods that fit the problem and dataset
+
+        ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                               15
+Feature Engineering: Purpose and Approach
+
+   Why do we need feature engineering?
+
+   Feature engineering turns raw data into inputs that help your model learn effectively.
+   Thoughtful features help the model capture relevant patterns. For example, transaction records alone may
+   hide useful signals such as the time since a customer last purchased. Changing scales and categorical
+   values can also affect how a model learns.
+
+What should we do?
+
+Area                  What to do / how                                                 Example
+
+Feature creation      Create useful signals from business knowledge: aggregation,
+                      interactions, purchase frequency or recency.
+
+Numerical             Adjust scales or distributions: standardization, normalization         4-1, 4-2
+transformation        and log transformation.                                          Standardization
+
+Categorical encoding  Represent categories appropriately: one-hot encoding or ordinal
+                      encoding for genuinely ordered categories.
+
+                      ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                           17
+Example 4-1: Raw vs. Standardized Data
+
+Focus: Numerical transformation: feature scales before and after standardization
+
+Worst area spans 185­4,254, but worst smoothness only 0.07­0.22; standardizing puts both on one scale.
+
+Scaling matters for models that use distances or weights (kNN, SVM, logistic
+                         regression). Tree models do not need it.
+
+©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                                            18
+Example 4-2: kNN With vs. Without Scaling
+
+Focus: Numerical transformation: effect of scaling on model performance
+
+After standardization, kNN uses both features and accuracy rises from 90.5% to 95.3%.
+
+    kNN predicts from the closest points, so on raw data it only looks at area.
+
+Dots: diagnosis ( benign  malignant). Shading: kNN (k = 15) prediction. Line: decision boundary.
+
+©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                                      19
+Agenda
+
+1 Introduction & Market Analysis                   5 Experiments
+
+      · External data: market size, growth, risks        · Model selection and evaluation
+      · Market situation, globally and locally           · Metrics aligned with the objective
+      · Assumptions about potential needs                · Visualized results and insights
+
+2 EDA                                              6 Business Proposal
+
+      · Visualizations                                   · Proposal from EDA and model findings
+      · What we can infer from the data                  · Quantified impact: revenue, cost, risk
+      · Early hypotheses about pain points               · Assumptions, if needed
+
+3 Problem Definition                               7 Next Steps (optional)
+
+      · Business objective and ML task                   · Potential risks
+      · Target variable and rationale                    · Detailed implementation plans
+
+4 Feature Engineering
+
+      · Methods that fit the problem and dataset
+
+        ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                               20
+Experiments: Purpose and Approach
+
+   Why do we need model experiments?
+   Experiments establish whether a model is reliable and useful for the client's business objective.
+   Evaluation should reveal what you can gain from your model, as well as its limitations.
+
+What should we do?
+
+Step                      What to do / how                                                     Example
+1. Metric selection
+2. Evaluation design      Choose a metric that reflects the business objective, e.g., recall,      5-1
+3. Model comparison       precision or MAE.
+                                                                                                   5-2
+                          Use appropriate train/test splits and cross-validation. Check for        5-2
+                          overfitting and data leakage.
+                                                                                                                               21
+                          Compare a baseline and candidate models under the same
+                          conditions. Tune using training data only.
+
+4. Result interpretation  Report model name, metric and score. Visualize predictions and
+                          errors; explain insights and limits for the proposal.
+
+                          ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO
+Example 5-1: Choosing the Right Evaluation Metric
+
+Focus: Metric selection: business costs of errors
+
+Judged by accuracy, we would pick the model that misses 34 more churners.
+
+Choosing by accuracy                         Choosing by recall
+
+Default logistic regression (threshold 0.5)  Tuned logistic regression (grid search, balanced
+                                             class weights)
+70.0% accuracy
+                                             69.9% recall
+On the 229 churners in the test set:
+· catches 126 (55%)                          On the same 229 churners:
+· misses 103, who get no offer               · catches 160: 34 more
+Even "always stay" scores 63.6%.             · accuracy falls to 67.2%; 137 loyal customers
+
+                                                also get an offer
+
+                                             Why recall: a missed churner loses about £654 in
+                                             sales; an extra offer costs only the offer.
+
+©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                                   22
+Example 5-2: Comparing Models on the Churn Data
+
+Focus: Model comparison and result interpretation
+
+Logistic regression ranks churners best (ROC-AUC 75.7%) and stays easy to explain.
+
+ROC-AUC by model, 5-fold CV (%)  Churn rate by predicted risk group, test set (%)
+
+The highest-risk group churns 5× as often as the lowest; fewer orders and a longer gap since the last order raise
+the risk.
+
+                                 ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                      23
+Agenda
+
+1 Introduction & Market Analysis                   5 Experiments
+
+      · External data: market size, growth, risks        · Model selection and evaluation
+      · Market situation, globally and locally           · Metrics aligned with the objective
+      · Assumptions about potential needs                · Visualized results and insights
+
+2 EDA                                              6 Business Proposal
+
+      · Visualizations                                   · Proposal from EDA and model findings
+      · What we can infer from the data                  · Quantified impact: revenue, cost, risk
+      · Early hypotheses about pain points               · Assumptions, if needed
+
+3 Problem Definition                               7 Next Steps (optional)
+
+      · Business objective and ML task                   · Potential risks
+      · Target variable and rationale                    · Detailed implementation plans
+
+4 Feature Engineering
+
+      · Methods that fit the problem and dataset
+
+        ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                               24
+Business Proposal: Purpose and Approach
+
+Why do we need a business proposal?
+
+A business proposal turns analytical insights into evidence for a client decision.
+Connect the findings to a concrete action and estimate its expected business value. Leave the calculations
+that validate your estimation (although it shouldn't be too detailed).
+
+When drafting the final assignment slides from this tutorial, include the following sentence verbatim
+in the body text of the Business Proposal slide:
+Success means creating more business value than the proposal costs to implement.
+
+What should we do?
+
+Step                    What to do / how                                                     Example
+1. Solution design
+                        Define the action, who it targets and how EDA and model findings
+                        support it.
+
+2. Impact estimation    Quantify expected revenue lift, cost savings or risk reduction.      6-1
+
+3. Costs & assumptions  Estimate implementation costs, state assumptions and test how        6-1
+                        impact changes.
+
+4. Decision-making      Explain the expected value, feasibility and the decision the client  6-2
+                        needs to make.
+
+                        ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                        25
+Example 6-1: Quantifying the Retention Campaign
+
+Focus: Impact estimation, costs and assumptions
+
+Targeting flagged customers keeps about £75K net sales per half-year at a 20% win-back rate.
+
+From model to money (per half-year)               Net impact by win-back rate, £K per half-year
+
+1. Scored: 3,144 customers who bought in Dec­Jul  Break-even: the campaign pays off above a 5.7%
+2. Flagged: 1,485 (47%) get a £20 voucher         win-back rate.
+3. Churners reached: 799 (recall 69.9%)
+4. Won back (20%): 160 × £654 = £105K
+5. Voucher cost: 1,485 × £20 = £30K
+
+Net impact: +£75K; churn 36.4%  31.3%
+
+©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                                      26
+Example 6-2: Proposal With vs. Without Business Numbers
+
+Focus: Communicating business value for decision-making
+
+Managers act on money and a decision, not on recall.
+
+Without business numbers                With business numbers
+
+"Our model reaches 69.9% recall and     Action: each month, send a £20 voucher to
+73.5% ROC-AUC."                         customers the model flags.
+
+What the client cannot tell:            Cost: about £30K per half-year (1,485 vouchers).
+· What should we do on Monday?
+· What does it cost?                    Gain: £105K sales kept, +£75K net; churn 36.4%
+· What do we gain, and is it worth it?   31.3%.
+
+                                        Assumption: 20% of reached churners return;
+                                        break-even is 5.7%.
+
+                                        Decision: approve a 3-month A/B pilot before full
+                                        rollout.
+
+©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                               27
+Agenda
+
+1 Introduction & Market Analysis                   5 Experiments
+
+      · External data: market size, growth, risks        · Model selection and evaluation
+      · Market situation, globally and locally           · Metrics aligned with the objective
+      · Assumptions about potential needs                · Visualized results and insights
+
+2 EDA                                              6 Business Proposal
+
+      · Visualizations                                   · Proposal from EDA and model findings
+      · What we can infer from the data                  · Quantified impact: revenue, cost, risk
+      · Early hypotheses about pain points               · Assumptions, if needed
+
+3 Problem Definition                               7 Next Steps (optional)
+
+      · Business objective and ML task                   · Potential risks
+      · Target variable and rationale                    · Detailed implementation plans
+
+4 Feature Engineering
+
+      · Methods that fit the problem and dataset
+
+        ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                               28
+Next Steps (Optional)
+
+What comes next?
+
+After the PoC, the client can validate the proposal and prepare for implementation.
+These topics can make the proposal more concrete and help the client decide how to proceed.
+
+Potential next steps
+
+Topic                 What to consider                                                       Example
+Risk management
+                      Identify data, model and business risks and propose ways to mitigate       7-1
+                      them.
+
+Validation            Plan a pilot or A/B test and define success criteria before rollout.   7-2
+
+Implementation        Specify phases, owners and the timeline for implementation.            7-2
+Monitoring
+                      Track business KPIs and model performance after launch; revise the
+                      approach as needed.
+
+                       ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                   29
+Example 7-1: Risks and Mitigations for the Campaign
+
+Focus: Risk management
+
+The biggest risk is paying vouchers to customers who would have bought anyway.
+
+Risk                  Why it matters                                Mitigation
+Vouchers go to loyal                                                A/B pilot first; raise the threshold if
+customers             685 of the 1,485 flagged would have           the lift is small
+Seasonality           bought anyway                                 Retrain every quarter on recent data
+
+Data quality          Sep­Nov brings 40% of the year's              Fix logging with IT before full rollout
+                      sales
+Few non-UK customers                                                Score them as a separate group
+                      25% of rows lack a CustomerID;
+                      cancellations are not linked
+
+                      Only 10% of customers are outside
+                      the UK
+
+                      ©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                           30
+Example 7-2: Next Steps With vs. Without a Concrete Plan
+
+Focus: Validation and implementation
+
+A plan with owners, dates and a pass/fail test lets the client approve the pilot.
+
+Without a concrete plan              With a concrete plan
+
+"Next, we will deploy the model and  Month 1: data team scores all customers; flagged
+monitor it."                         ones split 90% voucher / 10% control.
+
+What stays unclear:                  Months 2­3: marketing sends vouchers;
+· Who does what, and when?           repurchase tracked in both groups.
+· How do we know it worked?
+· When do we stop or scale up?       Month 4: scale up only if win-back beats 5.7%
+                                     (break-even).
+
+                                     Ongoing: automated monthly scoring and KPI
+                                     report; retrain every quarter.
+
+©MATSUO-IWASAWA LAB, THE UNIVERSITY OF TOKYO                                           31
+

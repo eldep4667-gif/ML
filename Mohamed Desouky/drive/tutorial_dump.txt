@@ -1,0 +1,489 @@
+=== markdown ===
+# Final Assignment Tutorial — Telecom
+
+This notebook is a reference walkthrough for the GCI World 2026 Winter final assignment.
+The dataset comes from **Company A**, an anonymous telecommunications service provider, and contains historical customer information across two linked tables (`Client.csv`, `Record.csv`).
+
+Your task is to analyze this data, build a machine learning model whose output supports a concrete business proposal — not to build the best possible model.
+
+**What this notebook walks through:**
+1. Market context.
+2. Loading and merging the two source tables.
+3. EDA: shape, missingness, target distribution, and a worked feature example.
+4. Problem Definition — choosing the target and the ML task.
+5. Preprocessing — what EDA told us we have to do.
+6. A baseline churn classifier.
+7. Model evaluation and feature importance.
+8. From model to business proposal.
+
+> **Treat this as a reference, not a template.** The strongest submissions diverge from it: a different target, a different segment, a different lever. Originality is rewarded.
+
+
+=== markdown ===
+---
+
+## 1.Introduction & Market Analysis
+
+
+=== markdown ===
+### 1.1 Company context
+*Company A* is a wireless telecommunications operator. They have years of usage and billing data on roughly 100,000 customers but no in-house machine learning capability.
+
+When a company commissions a business proposal, they usually arrive with a vague sense that *something* needs to improve — margins, retention, growth, customer satisfaction — but no clear view of which lever to pull, which segment to focus on, or even which question to start with. **Choosing the question is the analyst's first job, and the rest of the proposal stands or falls on it.** The dataset rarely points to a single obvious answer; it admits several, and which one you pursue determines the kind of recommendation you can make.
+
+This dataset includes a binary `churn` flag — whether a customer left within 31–60 days after the observation date — and we use churn as the worked example throughout this notebook. But churn is one of many viable targets the data supports. **You may and should explore other targets** — revenue, usage, equipment lifecycle, segment-level behaviour. Pick the question whose answer best supports the proposal you want to make.
+
+=== markdown ===
+### 1.2 Why this market matters
+- Acquiring a new subscriber costs several times more than keeping one — retention, usage, and ARPU all translate directly into margin.
+- Mature, saturated markets grow by taking customers from competitors or lifting revenue per existing customer.
+- Behaviour signals (usage decline, complaints, equipment ageing) precede both churn and revenue compression by months.
+
+**Questions to think about:**
+- What does the telecom market look like in your country or region — who are the major players, what local dynamics (regulation, technology shifts, new entrants) are reshaping churn, and what story can you tell about a specific market you know? A proposal grounded in a local market you can describe concretely is more compelling than one assembled from generic global figures.
+- What recent, citable sources can you find that quantify these claims for your target market? Uncited industry numbers will not strengthen your case.
+- What share of churn in this market is voluntary (customer-initiated) versus involuntary (non-payment, address change)? Which one can a model meaningfully address?
+
+=== markdown ===
+---
+
+## 2.Setup and Data Loading
+
+
+=== markdown ===
+### 2.1 Import libraries
+
+=== code ===
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.preprocessing import LabelEncoder
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, confusion_matrix
+
+from xgboost import XGBClassifier, plot_importance
+
+pd.set_option("display.max_columns", 120)
+
+
+=== markdown ===
+### 2.2 Connect to Google Drive
+
+If you are running this notebook on Google Colab, mount your Drive and `cd` into the folder that contains the dataset.
+
+
+=== code ===
+# Run this cell only on Google Colab.
+from google.colab import drive
+drive.mount('/content/drive')
+
+=== markdown ===
+**IMPORTANT**:<br>
+Change the path in the `%cd` command below to match the folder where this notebook is saved on Google Drive by **replacing "WhereThisNotebookIsLocated" with your actual folder path**.
+
+Example:
+- You uploaded `Final Assignment` folder directly under MyDrive (the default folder when you open Google Drive)
+    - Change to "/<wbr>content/drive/MyDrive/Final Assignment"
+
+You can easily locate your notebook's directory by:
+1. Open the Files panel on the left side of Colab
+2. Navigate through the "drive" and "MyDrive" folders until you find your notebook's folders
+3. Click the more actions icon (three vertical dots, $\vdots$) next to the folder name
+4. Select the option "Copy path"
+
+=== markdown ===
+![tutorial.png](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAACIIAAARkCAYAAAAEki00AAAMTWlDQ1BJQ0MgUHJvZmlsZQAASImVVwdYU8kWnltSIQQIREBK6E0QkRJASggt9I4gKiEJEEqMCUHFjiyu4NpFBMuKrlIU2wrIYkNddWVR7H2xoKKsi+...[image truncated]
+
+=== code ===
+#%cd "/content/drive/MyDrive/WhereThisNotebookIsLocated"
+%cd "/content/drive/MyDrive/"
+
+=== markdown ===
+### 2.3 Load the two source tables
+
+The dataset is split across two files:
+
+| File | Granularity | Contents |
+|---|---|---|
+| `Client.csv` | one row per customer | account-level info: tenure, plan, demographics, equipment |
+| `Record.csv` | one row per customer | mean monthly usage, billing, and call-quality metrics, plus the `churn` target |
+
+Both tables share a `Customer_ID` column, which we use to join them into a single analysis table.
+
+
+=== code ===
+import os
+from pathlib import Path
+
+current_dir = Path(os.getcwd())
+client_path = current_dir / "telecom" / "Client.csv"
+record_path = current_dir / "telecom" / "Record.csv"
+
+for p in (client_path, record_path):
+    print(f"{'OK ' if p.exists() else 'MISSING '} {p}")
+
+=== code ===
+client = pd.read_csv(client_path)
+record = pd.read_csv(record_path)
+
+print(f"Client: {client.shape}")
+print(f"Record: {record.shape}")
+
+=== code ===
+# Merge on Customer_ID. Both tables have one row per customer, so this is a 1:1 join.
+df = record.merge(client, on='Customer_ID', how='inner')
+print(f"Merged: {df.shape}")
+df.head()
+
+=== markdown ===
+---
+
+## 3.Exploratory Data Analysis
+
+Before modeling, three questions need answers:
+
+1. **How big and structured is the data?** Rows, columns, dtypes.
+2. **Where is the data incomplete or unreliable?**
+3. **What does the target variable look like?**
+
+Each answer constrains the next step. The shape and types tell us what preprocessing is required. The missingness tells us which columns may need to be dropped, imputed, or treated specially. The target distribution tells us which metrics will be meaningful.
+
+EDA is also where the proposal starts to take shape — the patterns you see now become candidate signals for the model and anchors for the story your proposal will tell. The visualizations in this tutorial are intentionally minimal — just enough to make a point; for your proposal slides, you will want to polish them.
+
+=== markdown ===
+### 3.1 Shape and types
+
+`df.info(verbose=False)` reports total rows, total columns, the count of columns of each dtype, and memory use. Two things to read from the output:
+
+- **Dataset size.** Small enough to keep in pandas — no chunking needed.
+- **Dtype mix.** Some columns may be stored as `object` (text). Most machine learning models can only learn from numbers, so any text columns will need to be converted to numeric form before modeling.
+
+=== code ===
+df.info(verbose=False)
+
+=== markdown ===
+### 3.2 Missing values
+
+A column that is mostly missing carries little signal — dropping it is often cleaner than trying to impute. We count the missing values in each column, take the 20 worst, and plot them.
+
+=== code ===
+# Count of missing values per column
+missing_counts = df.isna().sum()
+
+# Take the 20 columns with the most missing values
+top_missing = missing_counts.sort_values(ascending=False).head(20)
+
+# Plot
+sns.barplot(x=top_missing.values, y=top_missing.index)
+plt.xlabel('Number of missing values')
+plt.title('Top 20 columns by number of missing values')
+plt.show()
+
+=== markdown ===
+### 3.3 Target variable: churn
+
+We'll use `churn` as the worked example. Before modeling we need its class balance — whether stayers and churners appear in roughly equal numbers, or whether one class dominates. The balance directly affects which evaluation metric will be meaningful: accuracy is informative only when classes are balanced; with 5% churn it would be misleading.
+
+=== code ===
+# Counts and proportions
+print(df['churn'].value_counts())
+print()
+print(df['churn'].value_counts(normalize=True))
+
+# Bar chart
+counts = df['churn'].value_counts().sort_index()
+labels = ['stayed (0)', 'churned (1)']
+
+plt.figure(figsize=(5, 4))
+plt.bar(labels, counts.values)
+plt.title('Churn distribution')
+plt.ylabel('Number of customers')
+plt.show()
+
+=== markdown ===
+Churn is near 50% — unusually balanced for telecom (real-world datasets are typically 5–10% churn). For this dataset, accuracy will be a meaningful metric, and a model that always predicts one class will score around 0.5. If you choose a different target, redo this balance check before picking your evaluation metric.
+
+=== markdown ===
+### 3.4 A closer look: equipment age vs churn
+
+The three checks above are dataset-wide. The real EDA work is digging into individual features — how each one relates to the target, where the differences are, and which patterns are worth following up on.
+
+As one example: `eqpdays` records the age (in days) of each customer's current handset. Old equipment plausibly drives churn — a frustrating or outdated device makes the next contract renewal less attractive. We can check this by comparing the equipment-age distribution for churners against stayers.
+
+=== code ===
+# Split eqpdays into two groups based on churn
+stayed = df[df['churn'] == 0]['eqpdays']
+churned = df[df['churn'] == 1]['eqpdays']
+
+# Compare the averages
+print(f'Mean equipment age (stayed):  {stayed.mean():.1f} days')
+print(f'Mean equipment age (churned): {churned.mean():.1f} days')
+
+# Overlay the two distributions
+plt.figure(figsize=(8, 5))
+plt.hist(stayed, bins=30, alpha=0.5, label='stayed')
+plt.hist(churned, bins=30, alpha=0.5, label='churned')
+plt.xlabel('Equipment age (days)')
+plt.ylabel('Number of customers')
+plt.title('Equipment age: stayers vs churners')
+plt.legend()
+plt.show()
+
+=== markdown ===
+Churners skew toward older equipment — the mean and the right tail of the distribution are both higher than for stayers. That makes `eqpdays` a candidate feature for both the model and the narrative your proposal will tell ("customers with ageing handsets are at higher risk; replacing or upgrading equipment is a lever").
+
+The point is the **exercise**: pick a candidate feature, compare it across churn classes, and decide whether it is worth following up on. Repeat this on a handful of features that look promising from the dataset overview or your domain knowledge.
+
+=== markdown ===
+**Questions to think about:**
+- The example above looked at one feature (`eqpdays`). Pick three or four other candidates — from the dataset overview, from Section 1.2, or from your own intuition — and run the same comparison.
+- ~100 columns is a lot. Which look like near-duplicates of each other (e.g., several variations on revenue or minutes)?
+- Are any columns *too good to be true* — could they leak the target?
+- How does the target distribute across segments (geographic, plan, demographic, credit class)? Which segments behave differently and might deserve separate analysis?
+- Are there outliers or implausible values you should clean before modeling?
+
+=== markdown ===
+### 3.5 Pairwise view: revenue, usage, equipment age, and churn
+
+The previous plot looked at one feature at a time.  
+Here we compare several business-relevant numeric features together:
+
+- `rev_Mean`: average monthly revenue
+- `mou_Mean`: average monthly minutes of use
+- `totmrc_Mean`: average monthly recurring charge
+- `eqpdays`: equipment age in days
+- `months`: customer tenure
+
+A pairplot helps us see whether churned customers occupy different regions in the joint feature space.
+
+=== code ===
+# Pairplot with log-transformed skewed variables
+plot_df = df[[
+    'months',
+    'rev_Mean',
+    'mou_Mean',
+    'totmrc_Mean',
+    'eqpdays',
+    'churn'
+]].dropna().copy()
+
+# Log-transform highly skewed positive variables
+plot_df['log_rev_Mean'] = np.log1p(plot_df['rev_Mean'])
+plot_df['log_mou_Mean'] = np.log1p(plot_df['mou_Mean'])
+plot_df['log_totmrc_Mean'] = np.log1p(plot_df['totmrc_Mean'])
+plot_df['log_eqpdays'] = np.log1p(plot_df['eqpdays'])
+
+plot_df['churn_label'] = plot_df['churn'].map({
+    0: 'stayed',
+    1: 'churned'
+})
+
+pair_cols = [
+    'months',
+    'log_rev_Mean',
+    'log_mou_Mean',
+    'log_totmrc_Mean',
+    'log_eqpdays',
+    'churn_label'
+]
+
+pair_sample = plot_df[pair_cols].sample(n=5000, random_state=42)
+
+sns.pairplot(
+    pair_sample,
+    hue='churn_label',
+    corner=True,
+    diag_kind='kde',
+)
+
+plt.suptitle('Pairwise view of tenure, revenue, usage, equipment age, and churn', y=1.02)
+plt.show()
+
+=== markdown ===
+The pairplot does not show a clean geometric separation between churners and non-churners.
+This suggests that churn is not explained by a single simple numeric variable such as revenue or usage alone.
+However, the diagonal distributions indicate that equipment age (`eqpdays`) is somewhat shifted for churned customers, making it a more interpretable candidate for business intervention.
+Revenue- and usage-related variables appear correlated with each other, so they may act as overlapping proxies rather than independent explanations.
+
+=== markdown ===
+---
+
+## 4.Problem Definition
+
+The grading rubric scores your **business proposal**, not your model. The model is one input to the proposal — evidence that supports a specific recommendation. Before any preprocessing or modeling, write down — in a few sentences — what you are actually trying to solve, and what your proposal will ultimately recommend.
+
+**Questions to think about:**
+- Is `churn` really the right outcome for *your* proposal? Could revenue, usage, equipment turnover, or something segment-specific be a better fit? Justify your choice from what you saw in EDA.
+- What ML task does your target imply — classification, regression, clustering, anomaly detection? Each implies different metrics and a different kind of recommendation.
+- How would you state your business question in one sentence a non-technical executive would understand?
+- Who acts on the model's output, and what action do they take? A model whose output cannot be acted on is not a proposal.
+- What concrete recommendation do you expect your proposal to make? The modeling work in the rest of the notebook should serve that recommendation.
+
+The rest of this notebook proceeds with `churn` as a worked example — but every section is replaceable.
+
+=== markdown ===
+---
+
+## 5.Preprocessing
+
+EDA showed two things that need handling before we can train a model:
+
+- Section 3.1 showed there are `object`-dtype columns. Most ML models can only learn from numbers, so these must be encoded.
+- The data also includes `Customer_ID`, a unique identifier with no predictive value. Leaving it in lets the model "memorise" individuals and can destabilise feature importance.
+
+The minimum we have to do is therefore: drop the ID, and convert each `object` column to integers. `LabelEncoder` maps each unique string to a distinct integer. It is the simplest possible encoder, and it makes two compromises worth knowing about:
+
+- It imposes an arbitrary order on categories that have no natural one (e.g. `A=0, B=1, C=2` — the model sees `C` as "larger" than `A`).
+- Casting to string first turns `NaN` into the literal string `"nan"`, so missing categorical values become just another category.
+
+=== code ===
+# Drop the ID column
+df_clean = df.drop(columns=['Customer_ID'])
+
+# Find all columns that are stored as text (object dtype)
+object_cols = df_clean.select_dtypes(include='object').columns.tolist()
+print('Columns to encode:', object_cols)
+
+# Encode each text column as integers
+for col in object_cols:
+    encoder = LabelEncoder()
+    df_clean[col] = encoder.fit_transform(df_clean[col].astype(str))
+
+print()
+print('Shape after preprocessing:', df_clean.shape)
+df_clean.head()
+
+=== markdown ===
+**Questions to think about:**
+- How would you encode the categorical columns to preserve their information (e.g. keep `NaN` as its own category, or use a model that handles categoricals natively)?
+- Beyond `Customer_ID`, are there columns you should drop — heavily missing (Section 3.2), near-duplicate, or likely to leak the target?
+- What derived features — ratios, deltas, aggregates — could capture signal that no single raw column does (e.g. equipment-age relative to tenure, change in usage relative to baseline)?
+
+=== markdown ===
+---
+
+## 6.Model Building (XGBoost)
+
+The model is a tool the proposal uses, not the proposal itself. Its job is to give your recommendation an evidence base — *which signals matter, by how much, and for whom*. A great model with no actionable recommendation is not a passing submission. The goal of this section is not to maximise accuracy; it is to produce evidence the proposal can stand on.
+
+A few choices in the code below are worth stating explicitly:
+
+- **Why XGBoost.** The data is tabular with mixed numeric scales and label-encoded categoricals. XGBoost handles all of that without scaling, trains quickly on ~100K rows, gives feature importances we can use to explain the model, and has a simple sklearn-style API (`.fit()`, `.predict()`). It is one option among many — logistic regression (for interpretability), random forest, or LightGBM would also be reasonable.
+- **Why a stratified train/test split.** We train on one slice and evaluate on a held-out slice the model hasn't seen. Stratifying by `churn` keeps both classes proportionally represented in both slices — useful at 50/50, essential if the target were imbalanced.
+- **Why `random_state=42`.** Reproducibility — the grading rubric expects your notebook to give the same numbers when rerun.
+
+=== code ===
+# Features (X) and target (y)
+X = df_clean.drop('churn', axis=1)
+y = df_clean['churn']
+
+# Split into train and test sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42, stratify=y
+)
+
+# Define the model
+model = XGBClassifier(
+    n_estimators=300,
+    learning_rate=0.05,
+    max_depth=6,
+    eval_metric='logloss',
+    random_state=42,
+)
+
+# Train
+model.fit(X_train, y_train)
+
+# Predict on the test set
+y_pred = model.predict(X_test)
+y_proba = model.predict_proba(X_test)[:, 1]
+
+=== markdown ===
+---
+
+## 7.Evaluation
+
+We need one number that says "is the model picking up real signal?" The simplest choice for binary classification is **accuracy** — the fraction of test-set predictions that match the true label. It is meaningful *here* because Section 3.3 showed the classes are balanced; with 5% churn it would be misleading (a model that always predicts "stay" would score 0.95).
+
+A single accuracy number doesn't tell you *where* the model goes wrong. The **confusion matrix** breaks the test set into four cells — correctly-kept stayers, correctly-flagged churners, missed churners, and false alarms — and the business consequence of each error type is different.
+
+=== code ===
+# Accuracy on the held-out test set
+accuracy = accuracy_score(y_test, y_pred)
+print(f'Accuracy: {accuracy:.4f}')
+
+# Confusion matrix: rows = actual class, columns = predicted class
+cm = confusion_matrix(y_test, y_pred)
+
+plt.figure(figsize=(5, 4))
+sns.heatmap(cm, annot=True, fmt='d',
+            xticklabels=['stay', 'churn'],
+            yticklabels=['stay', 'churn'])
+plt.title('Confusion matrix')
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.show()
+
+=== markdown ===
+**Questions to think about:**
+- A baseline that always predicts the majority class would score around 0.5 here. Does your accuracy meaningfully beat that? If not, the model isn't adding evidence yet.
+- Accuracy treats false positives and false negatives equally. Are they really equally costly for *your* proposal — flagging a stayer as a churner (wasted retention spend) versus missing a real churner (lost revenue)?
+- What other metrics could you compute — AUC, precision, recall, F1? When would each be more informative than accuracy?
+- If your accuracy looks suspiciously high, could a feature be leaking the target?
+
+=== markdown ===
+### 7.1 Feature importance
+
+XGBoost reports several importance measures. Two simple ones: `weight` (how often a feature is used in any tree) and `gain` (how much it improves the model when used). For "which signals matter", `gain` is the more meaningful — a feature can be used often but contribute little, or rarely but decisively.
+
+=== code ===
+plot_importance(model, max_num_features=15, importance_type='gain')
+plt.title('Feature importance (gain)')
+plt.tight_layout()
+plt.show()
+
+=== markdown ===
+**Questions to think about:**
+- Pick the top 3–5 features. For each, can the business actually *change* it? Equipment age or customer-care call volume can be acted on; tenure and demographics cannot. Importance + intervenability is what produces a lever your proposal can pull.
+- *Why* might each feature plausibly drive your target? Importance tells you the model uses a feature, not why — and a story a CFO can probe is what your proposal will be judged on.
+- If you removed the top feature and retrained, does the next-most-important feature tell the same story, or does the ranking reshuffle? That tells you whether you have one robust signal or several correlated proxies for the same underlying driver.
+
+=== markdown ===
+---
+
+## 8.From Model to Proposal
+
+The model gives a probability for each customer. By itself, that is not a proposal — it is one piece of evidence. The **proposal** is the recommendation: who to target, with what action, at what cost, for what expected return. Closing the gap is the assignment, and it is what separates a passing submission from a strong one.
+
+A common failure mode is to present the model itself as the proposal ("we built a churn model with X% accuracy"). That is a technical report. The grading rubric wants a recommendation the model supports.
+
+**Questions to think about:**
+- Concretely, what does the business *do* with a customer flagged as high risk — a retention offer? A service call? A plan change? The answer determines what counts as a successful intervention.
+- If you ranked customers by predicted score and targeted the top 10% (or 20%, or some other cutoff), what fraction of actual churners would you catch? What is the right cutoff given the cost of action versus inaction?
+- What is the average revenue per customer, the cost of an intervention, and the probability that the intervention actually works? Without these numbers — sourced or assumed transparently — you cannot put a dollar figure on the recommendation.
+- Multiplying through (customers targeted × success rate × value retained, minus campaign cost), what is the expected impact? This is what the grading rubric means by *quantified business impact*. Show your assumptions.
+- What happens if the model is wrong? What does the proposal not capture — substitution, cannibalisation, seasonality?
+- How will you visualize your findings in the slides? The charts in this notebook are intentionally minimal — just enough to make a point. Your proposal slides should use polished, well-labelled visualizations that each communicate one clear takeaway. A messy chart loses your audience faster than no chart at all, and "use multiple data visualizations" is an explicit grading criterion.
+
+A proposal that ends at *"the model predicts churn well"* is incomplete. A proposal that ends at *"targeting the top 10% of customers by predicted score yields ~$X in retained revenue under these assumptions"* is a proposal.
+
+=== markdown ===
+---
+
+## 9.Conclusion
+
+This is the end of the tutorial. Two things to carry forward:
+
+- **The assignment is a business proposal backed by data, not a data analysis dressed up as a proposal.** Use the model to support a clear recommendation, with quantified impact and stated assumptions.
+- **Originality counts.** A proposal that segments customers in an unusual way, reframes the problem, or grounds itself in a market you know well will stand out.
+
+Good luck.
+
+---
+
+### Notes
+- XGBoost in Colab: if you hit `ModuleNotFoundError`, run `!pip install xgboost` in a cell once and restart the runtime.
+
+=== code ===

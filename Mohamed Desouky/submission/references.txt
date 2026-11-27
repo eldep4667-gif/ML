@@ -1,0 +1,20 @@
+List of References — Final Assignment (Company A Churn Proposal)
+=================================================================
+
+Enter these in the Omnicampus "References" field (one per row). If you used
+generative AI during the work, also paste the chat-history URL here.
+
+1. DataReportal. "Digital 2025: Egypt." https://datareportal.com/reports/digital-2025-egypt
+2. Telecom Regulatory Authority (TRA), Egypt — subscriber statistics. https://www.tra.gov.eg
+3. e& Egypt. "2024 Sustainability Report." https://www.etisalat.eg
+4. Vodafone Egypt — FY2024 results & subscriber disclosures. https://www.vodafone.com.eg
+5. TE Data (WE) — FY2024 results & subscriber disclosures. https://www.te.eg
+6. Orange Egypt — FY2024 results & subscriber disclosures. https://www.orange.eg
+7. MarketLine. "Telecommunication Services in Egypt." Research and Markets, 2025. https://www.researchandmarkets.com/reports/5995596/
+8. Reichheld, F. F., & Sasser, W. E. "Zero Defections: Quality Comes to Services." Harvard Business Review, 1990.
+9. Chen, T., & Guestrin, C. "XGBoost: A Scalable Tree Boosting System." KDD 2016. https://doi.org/10.1145/2939672.2939785
+10. Pedregosa, F., et al. "scikit-learn: Machine Learning in Python." JMLR 12 (2011). https://jmlr.org/papers/v12/pedregosa11a.html
+11. GCI World 2026 — Final Assignment materials (README, dataset overview, tutorial.ipynb, practical guide). Class-provided.
+
+NOTE: If you used generative AI (e.g., Devin) while preparing this assignment,
+the course FAQ requires adding the chat-history URL to this list.

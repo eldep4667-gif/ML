@@ -1,0 +1,287 @@
+{
+ "client_shape": [
+  100000,
+  50
+ ],
+ "record_shape": [
+  100000,
+  51
+ ],
+ "merged_shape": [
+  100000,
+  100
+ ],
+ "dup_ids": 0,
+ "churn_rate": 0.49562,
+ "n_customers": 100000,
+ "months_min": 6,
+ "months_max": 61,
+ "missing_total": 342969,
+ "missing_cols_gt50": 0,
+ "top_missing": {
+  "numbcars": 49366,
+  "dwllsize": 38308,
+  "HHstatin": 37923,
+  "ownrent": 33706,
+  "dwlltype": 31909,
+  "lor": 30190,
+  "income": 25436,
+  "adults": 23019,
+  "infobase": 22079,
+  "hnd_webcap": 10189
+ },
+ "churn_by_segment": {
+  "area": {
+   "NORTHWEST/ROCKY MOUNTAIN AREA": {
+    "rate": 0.5691,
+    "n": 4328
+   },
+   "SOUTH FLORIDA AREA": {
+    "rate": 0.5336,
+    "n": 3332
+   },
+   "CALIFORNIA NORTH AREA": {
+    "rate": 0.5211,
+    "n": 5913
+   },
+   "NORTH FLORIDA AREA": {
+    "rate": 0.52,
+    "n": 4350
+   },
+   "NEW ENGLAND AREA": {
+    "rate": 0.5174,
+    "n": 5452
+   }
+  },
+  "crclscod": {
+   "B": {
+    "rate": 0.5243,
+    "n": 4110
+   },
+   "BA": {
+    "rate": 0.5213,
+    "n": 12667
+   },
+   "A": {
+    "rate": 0.5173,
+    "n": 16996
+   },
+   "AA": {
+    "rate": 0.5057,
+    "n": 36509
+   },
+   "ZA": {
+    "rate": 0.5033,
+    "n": 3493
+   }
+  },
+  "eqpdays": {},
+  "hnd_webcap": {
+   "WC": {
+    "rate": 0.563,
+    "n": 13843
+   },
+   "WCMB": {
+    "rate": 0.4708,
+    "n": 75733
+   }
+  },
+  "ownrent": {
+   "R": {
+    "rate": 0.5194,
+    "n": 2010
+   },
+   "O": {
+    "rate": 0.4872,
+    "n": 64284
+   }
+  },
+  "marital": {
+   "U": {
+    "rate": 0.5127,
+    "n": 37333
+   },
+   "B": {
+    "rate": 0.4969,
+    "n": 7116
+   },
+   "A": {
+    "rate": 0.4897,
+    "n": 5140
+   },
+   "M": {
+    "rate": 0.4887,
+    "n": 31052
+   },
+   "S": {
+    "rate": 0.4747,
+    "n": 17627
+   }
+  },
+  "creditcd": {
+   "N": {
+    "rate": 0.5083,
+    "n": 31034
+   },
+   "Y": {
+    "rate": 0.4902,
+    "n": 67234
+   }
+  },
+  "new_cell": {
+   "U": {
+    "rate": 0.497,
+    "n": 66914
+   },
+   "N": {
+    "rate": 0.4966,
+    "n": 13785
+   },
+   "Y": {
+    "rate": 0.4903,
+    "n": 19301
+   }
+  }
+ },
+ "eqpdays_mean_stay": 363.280924717965,
+ "eqpdays_mean_churn": 421.08952423227475,
+ "avg_rev_Mean": 58.7199848459021,
+ "median_rev_Mean": 48.195,
+ "avg_totrev": 1031.9249883,
+ "avg_months": 18.83399,
+ "churner_rev_Mean_mean": 58.211073936641824,
+ "stayer_rev_Mean_mean": 59.21869245850767,
+ "dropped_cols": [],
+ "n_features_after_drop": 98,
+ "encoded_cols": [
+  "new_cell",
+  "crclscod",
+  "asl_flag",
+  "prizm_social_one",
+  "area",
+  "dualband",
+  "refurb_new",
+  "hnd_webcap",
+  "ownrent",
+  "dwlltype",
+  "marital",
+  "infobase",
+  "HHstatin",
+  "dwllsize",
+  "ethnic",
+  "kid0_2",
+  "kid3_5",
+  "kid6_10",
+  "kid11_15",
+  "kid16_17",
+  "creditcd"
+ ],
+ "models": {
+  "Logistic Regression": {
+   "accuracy": 0.5890666666666666,
+   "auc": 0.6211450732026722,
+   "f1": 0.5840194358212984,
+   "precision": 0.5860364325861719,
+   "recall": 0.5820162754724595
+  },
+  "Random Forest": {
+   "accuracy": 0.6199666666666667,
+   "auc": 0.674682258765523,
+   "f1": 0.635062898114657,
+   "precision": 0.6059125335939409,
+   "recall": 0.6671598628018024
+  },
+  "XGBoost": {
+   "accuracy": 0.6372333333333333,
+   "auc": 0.6942568206279947,
+   "f1": 0.6380417068546912,
+   "precision": 0.6311356757468088,
+   "recall": 0.6451005447575493
+  }
+ },
+ "best_model": "XGBoost",
+ "capture": {
+  "top5pct": {
+   "k": 1500,
+   "precision": 0.8333333333333334,
+   "recall": 0.08406752303450131,
+   "churners_captured": 1250
+  },
+  "top10pct": {
+   "k": 3000,
+   "precision": 0.7763333333333333,
+   "recall": 0.15663460891788283,
+   "churners_captured": 2329
+  },
+  "top20pct": {
+   "k": 6000,
+   "precision": 0.7336666666666667,
+   "recall": 0.29605218911829984,
+   "churners_captured": 4402
+  },
+  "top30pct": {
+   "k": 9000,
+   "precision": 0.692,
+   "recall": 0.4188580267670993,
+   "churners_captured": 6228
+  }
+ },
+ "proposal_math": {
+  "arpu_monthly": 58.72,
+  "annual_value_per_customer": 704.64,
+  "top10pct_precision": 0.7763,
+  "n_targeted": 10000,
+  "churners_captured": 7763,
+  "save_rate": 0.3,
+  "customers_saved": 2329,
+  "gross_retained_revenue": 1641106.0,
+  "cost_per_contact": 25.0,
+  "campaign_cost": 250000.0,
+  "net_value": 1391106.0,
+  "roi": 5.56
+ },
+ "top_features": {
+  "eqpdays": 34.38273239135742,
+  "refurb_new": 28.156282424926758,
+  "months": 26.457395553588867,
+  "hnd_price": 16.796842575073242,
+  "mou_Mean": 16.734113693237305,
+  "asl_flag": 14.021011352539062,
+  "uniqsubs": 13.916242599487305,
+  "change_mou": 12.888177871704102,
+  "totmrc_Mean": 12.443609237670898,
+  "avgqty": 11.702089309692383,
+  "vceovr_Mean": 10.997700691223145,
+  "ownrent": 10.943802833557129,
+  "ovrmou_Mean": 10.821436882019043,
+  "lor": 10.65447998046875,
+  "avgrev": 10.540138244628906,
+  "crclscod": 10.345548629760742,
+  "infobase": 10.181973457336426,
+  "mou_cvce_Mean": 10.151528358459473,
+  "avgmou": 9.657076835632324,
+  "kid16_17": 9.638282775878906
+ },
+ "top_features_named": {
+  "eqpdays": 34.38273239135742,
+  "refurb_new": 28.156282424926758,
+  "months": 26.457395553588867,
+  "hnd_price": 16.796842575073242,
+  "mou_Mean": 16.734113693237305,
+  "asl_flag": 14.021011352539062,
+  "uniqsubs": 13.916242599487305,
+  "change_mou": 12.888177871704102,
+  "totmrc_Mean": 12.443609237670898,
+  "avgqty": 11.702089309692383,
+  "vceovr_Mean": 10.997700691223145,
+  "ownrent": 10.943802833557129,
+  "ovrmou_Mean": 10.821436882019043,
+  "lor": 10.65447998046875,
+  "avgrev": 10.540138244628906,
+  "crclscod": 10.345548629760742,
+  "infobase": 10.181973457336426,
+  "mou_cvce_Mean": 10.151528358459473,
+  "avgmou": 9.657076835632324,
+  "kid16_17": 9.638282775878906
+ }
+}
